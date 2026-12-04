@@ -30,54 +30,44 @@
 
     # Others
     qbittorrent
-    flatpak
-
-    # ADB tooling for android
-    android-tools
   ];
 
-  # Android tooling
-  users.users.joshua.extraGroups = [ "adbusers" ];
+  # services.resolved.enable = true;
+  # services.mullvad-vpn.enable = true;
+  # programs.kdeconnect.enable = true;
 
-  # Guix
-  services.guix.enable = true;
+  # systemd.user.services.kdeconnect = {
+  #   description = "KDE Connect daemon";
+  #   wantedBy = [ "default.target" ];
+  #   after = [ "graphical-session.target" ];
+  #   serviceConfig = {
+  #     ExecStart = "${pkgs.kdePackages.kdeconnect-kde}/bin/kdeconnectd";
+  #     Restart = "on-failure";
+  #     RestartSec = 3;
+  #   };
+  #   environment = {
+  #     # Ensure proper DBus session
+  #     DISPLAY = ":0";
+  #   };
+  # };
 
-  services.resolved.enable = true;
-  services.mullvad-vpn.enable = true;
-  programs.kdeconnect.enable = true;
-
-  systemd.user.services.kdeconnect = {
-    description = "KDE Connect daemon";
-    wantedBy = [ "default.target" ];
-    after = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.kdePackages.kdeconnect-kde}/bin/kdeconnectd";
-      Restart = "on-failure";
-      RestartSec = 3;
-    };
-    environment = {
-      # Ensure proper DBus session
-      DISPLAY = ":0";
-    };
-  };
-
-  networking.firewall = {
-    allowedTCPPortRanges = [
-      {
-        from = 1714;
-        to = 1764;
-      }
-    ];
-    allowedUDPPortRanges = [
-      {
-        from = 1714;
-        to = 1764;
-      }
-    ];
-  };
+  # networking.firewall = {
+  #   allowedTCPPortRanges = [
+  #     {
+  #       from = 1714;
+  #       to = 1764;
+  #     }
+  #   ];
+  #   allowedUDPPortRanges = [
+  #     {
+  #       from = 1714;
+  #       to = 1764;
+  #     }
+  #   ];
+  # };
 
   # Enable flatpak
-  services.flatpak.enable = true;
+  # services.flatpak.enable = true;
 
   # Syncthing for laptop to phone synchronization
   services.syncthing = {

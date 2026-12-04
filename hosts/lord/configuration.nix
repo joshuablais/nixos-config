@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # Resolve can't run as a native Wayland app, and it has to run on the
@@ -9,40 +14,44 @@ let
   '';
 in
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./hardware-overrides.nix
+    ../../profiles/workstation.nix
+  ];
 
   # ── Boot ────────────────────────────────────────────────────────────
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelPackages = pkgs.linuxPackages_latest;   # Panther Lake needs a current kernel
+  boot.kernelPackages = pkgs.linuxPackages_latest; # Panther Lake needs a current kernel
 
   # ── Firmware & CPU ──────────────────────────────────────────────────
-  hardware.enableRedistributableFirmware = true;     # linux-firmware, sof-firmware (audio), GSP
+  hardware.enableRedistributableFirmware = true; # linux-firmware, sof-firmware (audio), GSP
   hardware.cpu.intel.updateMicrocode = true;
-  services.fwupd.enable = true;                      # Lenovo BIOS/EC/NVMe updates via LVFS
+  services.fwupd.enable = true; # Lenovo BIOS/EC/NVMe updates via LVFS
 
   # ── Graphics: Intel iGPU drives the desktop, NVIDIA sleeps until asked ─
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
-      intel-media-driver   # VA-API video decode/encode on the iGPU
-      vpl-gpu-rt           # oneVPL / QSV
+      intel-media-driver # VA-API video decode/encode on the iGPU
+      vpl-gpu-rt # oneVPL / QSV
     ];
   };
 
-  services.xserver.videoDrivers = [ "nvidia" ];      # also blacklists nouveau
+  services.xserver.videoDrivers = [ "nvidia" ]; # also blacklists nouveau
 
   hardware.nvidia = {
-    open = true;                                     # Blackwell requires the open kernel module
+    open = true; # Blackwell requires the open kernel module
     package = config.boot.kernelPackages.nvidiaPackages.stable;
     modesetting.enable = true;
-    powerManagement.enable = true;                   # save/restore VRAM across suspend
-    powerManagement.finegrained = true;              # runtime D3cold when idle
+    powerManagement.enable = true; # save/restore VRAM across suspend
+    powerManagement.finegrained = true; # runtime D3cold when idle
     prime = {
       offload.enable = true;
-      offload.enableOffloadCmd = true;               # provides `nvidia-offload`
-      intelBusId  = "PCI:0:2:0";                     # 0000:00:02.0
-      nvidiaBusId = "PCI:1:0:0";                     # 0000:01:00.0
+      offload.enableOffloadCmd = true; # provides `nvidia-offload`
+      intelBusId = "PCI:0:2:0"; # 0000:00:02.0
+      nvidiaBusId = "PCI:1:0:0"; # 0000:01:00.0
     };
   };
 
@@ -60,7 +69,10 @@ in
   services.fprintd.enable = true;
 
   # ── Storage ─────────────────────────────────────────────────────────
-  fileSystems."/".options = [ "compress=zstd:1" "noatime" ];   # appended to the generated options
+  fileSystems."/".options = [
+    "compress=zstd:1"
+    "noatime"
+  ]; # appended to the generated options
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
@@ -86,7 +98,10 @@ in
   # ── Desktop ─────────────────────────────────────────────────────────
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
-  services.xserver.xkb = { layout = "us"; variant = ""; };
+  services.xserver.xkb = {
+    layout = "us";
+    variant = "";
+  };
 
   services.printing.enable = true;
 
@@ -122,7 +137,7 @@ in
     enable = true;
     dockerCompat = true;
   };
-  hardware.nvidia-container-toolkit.enable = true;   # CDI: --device nvidia.com/gpu=all
+  hardware.nvidia-container-toolkit.enable = true; # CDI: --device nvidia.com/gpu=all
 
   # ── kmonad: kernel side only; the binary and config live in Guix Home ─
   hardware.uinput.enable = true;
@@ -131,10 +146,16 @@ in
   users.users.joshua = {
     isNormalUser = true;
     description = "Joshua";
-    shell = pkgs.bash;                               # login shell from the system; Guix Home owns .bashrc
-    extraGroups = [ "wheel" "networkmanager" "video" "input" "uinput" ];
+    shell = pkgs.bash; # login shell from the system; Guix Home owns .bashrc
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+      "input"
+      "uinput"
+    ];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBHOhKWVw7qSIftvEZzjPkbxbRizHe3LVmmQ/xaT78F8 joshua@logos-202604"       # ← your key
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBHOhKWVw7qSIftvEZzjPkbxbRizHe3LVmmQ/xaT78F8 joshua@logos-202604" # ← your key
     ];
   };
 
@@ -146,7 +167,6 @@ in
     pciutils
     powertop
     nvtopPackages.full
-    ungoogled-chromium
     resolve
     pass
     kmonad
@@ -154,7 +174,10 @@ in
 
   # ── Nix ─────────────────────────────────────────────────────────────
   nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
     auto-optimise-store = true;
   };
   nix.gc = {
@@ -163,5 +186,5 @@ in
     options = "--delete-older-than 14d";
   };
 
-  system.stateVersion = "26.11";   # never change
+  system.stateVersion = "26.11"; # never change
 }
