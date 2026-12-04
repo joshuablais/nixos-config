@@ -12,7 +12,7 @@
     ./boot.nix
     ./browsers.nix
     ./communication.nix
-    ./display-manager.nix
+    # ./display-manager.nix
     ./email.nix
     ./fonts.nix
     # ./gaming.nix
