@@ -25,8 +25,7 @@
   };
 
   # Set zsh as default shell for user
-  users.users.joshua.shell = pkgs.zsh;
-
+  users.users.joshua.shell = lib.mkDefault pkgs.zsh;
   # Install additional tools
   environment.systemPackages = with pkgs; [
     starship # Modern prompt
