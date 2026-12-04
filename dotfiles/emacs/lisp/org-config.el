@@ -1,13 +1,23 @@
 ;;; org-mode-config.el --- Description -*- lexical-binding: t; -*-
-;;; Code:
-(setq org-directory "~/org")
-(setq org-clock-out-when-done nil)
-(setq org-log-done 'time)
+
+(setq org-directory "~/org"
+      org-modules '(org-habit)
+      org-clock-out-when-done nil
+      org-log-done 'time
+      org-edit-src-content-indentation 0
+      org-hide-leading-stars t
+      org-return-follows-link t)
 
 (with-eval-after-load 'org
-  (setq org-modules                     '(org-habit)
-        org-edit-src-content-indentation 0
-        org-hide-leading-stars           t)
+  (defun +org/smart-return ()
+    "DWIM on a checkbox or TODO keyword; otherwise a normal `org-return'."
+    (interactive)
+    (if (or (org-in-regexp "\\[[ X-]\\]")
+            (and (org-at-heading-p) (org-in-regexp org-todo-regexp)))
+        (+org/dwim-at-point)
+      (org-return)))
+
+  (define-key org-mode-map (kbd "RET") #'+org/smart-return)
 
   ;; Heading navigation
   (define-key org-mode-map (kbd "<M-left>")  #'org-do-promote)
@@ -20,18 +30,16 @@
   (define-key org-mode-map (kbd "C-c o")   #'org-clock-out)
 
   ;; Calendar date navigation
-  (with-eval-after-load 'org
-    (advice-add 'org-read-date :before
-                (lambda (&rest _)
-                  (when (keymapp org-read-date-minibuffer-local-map)
-                    (define-key org-read-date-minibuffer-local-map (kbd "<left>")
-                                (lambda () (interactive) (org-eval-in-calendar '(calendar-backward-day 1))))
-                    (define-key org-read-date-minibuffer-local-map (kbd "<right>")
-                                (lambda () (interactive) (org-eval-in-calendar '(calendar-forward-day 1))))
-                    (define-key org-read-date-minibuffer-local-map (kbd "<up>")
-                                (lambda () (interactive) (org-eval-in-calendar '(calendar-backward-week 1))))
-                    (define-key org-read-date-minibuffer-local-map (kbd "<down>")
-                                (lambda () (interactive) (org-eval-in-calendar '(calendar-forward-week 1))))))))
+  ;; Calendar date navigation
+  (let ((map org-read-date-minibuffer-local-map))
+    (keymap-set map "<left>"
+                (lambda () (interactive) (org-eval-in-calendar '(calendar-backward-day 1))))
+    (keymap-set map "<right>"
+                (lambda () (interactive) (org-eval-in-calendar '(calendar-forward-day 1))))
+    (keymap-set map "<up>"
+                (lambda () (interactive) (org-eval-in-calendar '(calendar-backward-week 1))))
+    (keymap-set map "<down>"
+                (lambda () (interactive) (org-eval-in-calendar '(calendar-forward-week 1)))))
 
   ;; Insertion
   (defun +org--insert-item (direction)
@@ -88,10 +96,7 @@
                     (todo-keyword)
                     ('todo)))))))
       (when (org-invisible-p)
-        (org-show-hidden-entry))
-      (when (and (bound-and-true-p meow-mode)
-                 (not (meow-insert-mode-p)))
-        (meow-insert))))
+        (org-show-hidden-entry))))
 
   (defun +org/insert-item-below (count)
     "Insert new heading, table cell or item below current."
@@ -103,18 +108,9 @@
     (interactive "p")
     (dotimes (_ count) (+org--insert-item 'above)))
 
-  (with-eval-after-load 'org
-    (defun +org/smart-return ()
-      "Dwim in normal state, org-return in insert."
-      (interactive)
-      (if (meow-insert-mode-p)
-          (org-return)
-        (+org/dwim-at-point)))
-
-    (define-key org-mode-map (kbd "M-RET")        #'+org/insert-item-below)
-    (define-key org-mode-map (kbd "C-<return>")   #'+org/insert-item-below)
-    (define-key org-mode-map (kbd "C-S-<return>") #'+org/insert-item-above)
-    (define-key org-mode-map (kbd "RET")          #'+org/smart-return)))
+  (define-key org-mode-map (kbd "M-RET")        #'+org/insert-item-below)
+  (define-key org-mode-map (kbd "C-S-<return>") #'+org/insert-item-above)
+  (define-key org-mode-map (kbd "C-<return>")   #'+org/dwim-at-point))
 
 (defun my/org-clock-in-if-starting ()
   "Clock in when task state changes to STRT."
@@ -286,16 +282,16 @@
 
 (defvar jb/--crm-marker nil "Marker for CRM contact update.")
 
-(setq display-buffer-alist
-      `(("\\*Capture\\*\\|CAPTURE-.*"
-         (display-buffer-reuse-window display-buffer-at-bottom)
-         (window-height . 0.3))
-        ("\\*Calendar\\*"
-         (display-buffer-reuse-window display-buffer-at-bottom)
-         (window-height . 0.3))
-        ("\\*Org Agenda\\*"
-         (display-buffer-reuse-window display-buffer-at-bottom)
-         (window-height . 0.4))))
+(dolist (rule '(("\\*Capture\\*\\|CAPTURE-.*"
+                 (display-buffer-reuse-window display-buffer-at-bottom)
+                 (window-height . 0.3))
+                ("\\*Calendar\\*"
+                 (display-buffer-reuse-window display-buffer-at-bottom)
+                 (window-height . 0.3))
+                ("\\*Org Agenda\\*"
+                 (display-buffer-reuse-window display-buffer-at-bottom)
+                 (window-height . 0.4))))
+  (add-to-list 'display-buffer-alist rule))
 
 ;; Contacts
 (defvar my/contacts-file "~/org/contacts.org")
@@ -383,8 +379,7 @@
 
 (with-eval-after-load 'org
   (setq org-startup-folded 'showeverything
-        org-cycle-emulate-tab t
-        org-indent-mode t)
+        org-cycle-emulate-tab t)
   (add-hook 'org-mode-hook #'org-indent-mode))
 
 (with-eval-after-load 'org
@@ -480,10 +475,7 @@
 
           (`table-cell
            (org-table-blank-field)
-           (org-table-recalculate arg)
-           (when (and (string-empty-p (string-trim (org-table-get-field)))
-                      (bound-and-true-p meow-mode))
-             (meow-insert-mode)))
+           (org-table-recalculate arg))
 
           (`babel-call
            (org-babel-lob-execute-maybe))
@@ -522,7 +514,9 @@
               (org-element-property :begin context)
               (org-element-property :end context)))))))))
 
-(use-package ob-go :demand t)
+(use-package ob-go :ensure t)
+(use-package ob-zig
+  :ensure (ob-zig :host github :repo "jolby/ob-zig.el"))
 
 ;; Refile to org-agenda nodes
 (setq org-refile-targets
@@ -530,23 +524,103 @@
 (setq org-refile-use-outline-path 'file
       org-outline-path-complete-in-steps nil)
 
-(elpaca-wait)
+;;; Babel: load each language the first time one of its blocks executes
+(setq org-src-fontify-natively t)
 
-;; set babel languages, add go
-(with-eval-after-load 'org
-  (setq org-src-fontify-natively t)
-  (add-to-list 'org-src-lang-modes '("go" . go-ts))
-  (require 'ob-shell)
-  (require 'ob-python)
-  (require 'ob-C)
-  (require 'ob-go)
-  (org-babel-do-load-languages
-   'org-babel-load-languages
-   '((shell      . t)
-     (emacs-lisp . t)
-     (python     . t)
-     (C          . t)
-     (go         . t))))
+(defvar studium-babel-lang-features
+  '(("C" . C) ("cpp" . C) ("C++" . C) ("D" . C)
+    ("sh" . shell) ("bash" . shell) ("zsh" . shell)
+    ("elisp" . emacs-lisp))
+  "Block languages whose ob- library has a different name.")
+
+(defun studium--babel-load-lang (&optional _arg info &rest _)
+  "Require the ob- library for the src block about to execute."
+  (let* ((lang (car (or info (org-babel-get-src-block-info t))))
+         (feat (intern (format "ob-%s"
+                               (or (cdr (assoc lang studium-babel-lang-features))
+                                   lang)))))
+    (unless (or (fboundp (intern (concat "org-babel-execute:" lang)))
+                (not (locate-library (symbol-name feat))))
+      (require feat))))
+
+(with-eval-after-load 'ob-core
+  (advice-add 'org-babel-execute-src-block :before #'studium--babel-load-lang))
+
+(with-eval-after-load 'org-src
+  (add-to-list 'org-src-lang-modes '("go" . go-ts)))
+
+;;; --- LSP in org-src buffers -------------------------------------------
+;; Eglot refuses to manage buffers with no `buffer-file-name' — every LSP
+;; request is keyed on textDocument/uri. Org-src buffers are marker-linked
+;; copies with no file, so `eglot-ensure' on the major-mode hook silently
+;; declines. This gives the buffer an on-disk identity in `org-src-mode-hook',
+;; then asks eglot again now that the guard will pass.
+
+(defvar my/org-src-lsp-extensions
+  '((go-ts-mode        . "go")
+    (go-mode           . "go")
+    (zig-mode          . "zig")
+    (python-ts-mode    . "py")
+    (c-ts-mode         . "c")
+    (js-ts-mode        . "js")
+    (css-ts-mode       . "css")
+    (html-ts-mode      . "html")
+    (nix-ts-mode       . "nix")
+    (templ-ts-mode     . "templ")
+    (terraform-ts-mode . "tf"))
+  "Major mode to file extension, for giving org-src buffers an LSP identity.")
+
+(defun my/org-src-attach-file ()
+  (when-let* ((ext (alist-get major-mode my/org-src-lsp-extensions))
+              (dir (expand-file-name ".org-src-lsp/" default-directory))
+              (file (expand-file-name
+                     (format "%s.%s" (md5 (buffer-name)) ext) dir)))
+    (make-directory dir t)
+    (write-region (point-min) (point-max) file nil 'silent)
+    (setq buffer-file-name file
+          buffer-file-truename file)
+    (set-buffer-modified-p nil)
+    ;; `eglot-ensure' on the major-mode hook already ran and declined, because
+    ;; `buffer-file-name' was nil at that point. Ask again now that it isn't.
+    (eglot-ensure)))
+
+(add-hook 'org-src-mode-hook #'my/org-src-attach-file)
+
+;; Formatting. `before-save-hook' already fires in org-src buffers, since
+;; `basic-save-buffer' runs it before `write-contents-functions' (where
+;; `org-edit-src-save' lives). `C-c '' bypasses saving entirely, so exit
+;; needs its own advice.
+
+(defun my/eglot-format-on-save ()
+  "Format via LSP when a server manages this buffer.
+Errors are demoted: a fragment the server cannot parse must never
+block a save or trap you inside an org-src buffer."
+  (when (bound-and-true-p eglot--managed-mode)
+    (condition-case err
+        (eglot-format-buffer)
+      (error (message "eglot format skipped: %s" (error-message-string err))))))
+
+(add-hook 'before-save-hook #'my/eglot-format-on-save)
+
+(defun my/org-src-format-before-exit ()
+  (when (and (bound-and-true-p org-src-mode)
+             (bound-and-true-p eglot--managed-mode))
+    (my/eglot-format-on-save)))
+
+;; Not on `org-edit-src-abort' — formatting text you are discarding is waste.
+(advice-add 'org-edit-src-exit :before #'my/org-src-format-before-exit)
+
+;; Filenames are md5 of the buffer name, so they are stable rather than
+;; unbounded — but they go stale on every edit, and a stale .zig sitting
+;; beside real source will eventually mislead something.
+(defun my/org-src-cleanup-lsp-file ()
+  (when (and (bound-and-true-p org-src-mode)
+             buffer-file-name
+             (string-match-p "/\\.org-src-lsp/" buffer-file-name)
+             (file-exists-p buffer-file-name))
+    (delete-file buffer-file-name)))
+
+(add-hook 'kill-buffer-hook #'my/org-src-cleanup-lsp-file)
 
 (provide 'org-config)
 ;;; org-mode-config.el ends here

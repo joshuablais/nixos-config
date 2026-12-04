@@ -5,6 +5,7 @@
       user-mail-address "josh@joshblais.com")
 (setq auth-sources '("~/.authinfo.gpg")
       auth-source-cache-expiry nil)
+(auth-source-pass-enable)
 
 ;; Elpaca bootstrap
 (defvar elpaca-installer-version 0.12)
@@ -49,6 +50,8 @@
 (elpaca elpaca-use-package
   (elpaca-use-package-mode))
 
+(use-package transient  :ensure t)
+(use-package nerd-icons :ensure t)
 (elpaca-wait)
 
 (setq use-package-always-defer t
@@ -81,12 +84,12 @@
   (load custom-file))
 
 ;; GC
-(use-package gcmh
-  :defer 1
-  :config
-  (setq gcmh-idle-delay 5
-        gcmh-high-cons-threshold (* 16 1024 1024))
-  (gcmh-mode 1))
+;; (use-package gcmh
+;;   :defer 1
+;;   :config
+;;   (setq gcmh-idle-delay 5
+;;         gcmh-high-cons-threshold (* 16 1024 1024))
+;;   (gcmh-mode 1))
 
 ;; Sane defaults
 (setq-default
@@ -126,6 +129,9 @@
       auto-save-interval 300
       auto-save-timeout 30)
 
+(setq-default cursor-type 'bar)
+(setq blink-cursor-blinks 0)
+
 (use-package savehist
   :ensure nil
   :config
@@ -142,7 +148,6 @@
 (elpaca-wait)
 
 ;; UI
-(set-fringe-mode 10)
 (add-to-list 'custom-theme-load-path
              (expand-file-name "themes/" user-emacs-directory))
 
@@ -182,18 +187,17 @@
 (add-hook 'enable-theme-functions #'my/set-hl-line-face)
 (add-hook 'hl-line-mode-hook #'my/set-hl-line-face)
 
-(use-package pinentry
-  :demand t
-  :init
-  (setq epg-pinentry-mode 'ask)
-  :config
-  (pinentry-start))
+(setq epg-pinentry-mode 'loopback)
 
 (use-package which-key
+  :ensure nil
   :demand t
   :config
   (setq which-key-idle-delay 0.1)
   (which-key-mode 1))
+
+(setq isearch-allow-motion t
+      isearch-motion-changes-direction t)
 
 (use-package recentf
   :ensure nil
@@ -206,11 +210,44 @@
   (add-to-list 'recentf-exclude (recentf-expand-file-name no-littering-etc-directory))
   (add-hook 'kill-emacs-hook #'recentf-cleanup -90))
 
+;; Make sure direnv sees treesitter grammars
+(defun jb/treesit-ensure-direnv-path (&rest _)
+  (when-let* ((root (locate-dominating-file
+                     (or buffer-file-name default-directory) ".envrc"))
+              (dir (expand-file-name ".direnv/profile/lib/tree-sitter/"
+                                     (expand-file-name root))))   ; <- expand the tilde
+    (when (file-directory-p dir)
+      (add-to-list 'treesit-extra-load-path dir))))
+
+(advice-add 'treesit-ready-p :before #'jb/treesit-ensure-direnv-path)
+
+;; TESTING
+;; (defvar studium--require-times nil)
+
+;; (define-advice require (:around (fn feature &rest args) studium-time)
+;;   (if (featurep feature)
+;;       (apply fn feature args)
+;;     (let ((t0 (current-time)))
+;;       (prog1 (apply fn feature args)
+;;         (push (cons feature (float-time (time-since t0)))
+;;               studium--require-times)))))
+
+;; (defun studium-require-report ()
+;;   (interactive)
+;;   (advice-remove 'require #'require@studium-time)
+;;   (with-current-buffer (get-buffer-create "*require-times*")
+;;     (erase-buffer)
+;;     (dolist (e (seq-take (sort studium--require-times
+;;                                (lambda (a b) (> (cdr a) (cdr b))))
+;;                          30))
+;;       (insert (format "%8.1f ms  %s\n" (* 1000 (cdr e)) (car e))))
+;;     (display-buffer (current-buffer))))
+
 ;; Modules
 (add-to-list 'load-path (expand-file-name "lisp/" user-emacs-directory))
 (add-to-list 'load-path (expand-file-name "lisp/custom/" user-emacs-directory))
 
-(require 'meow-setup)
+(require 'studium-keys)
 (require 'dashboard)
 (require 'magit-config)
 (require 'mail)
@@ -218,23 +255,21 @@
 (require 'flash-config)
 (require 'pass-config)
 (require 'org-caldav-config)
-;; (require 'markdown)
 (require 'development)
 (require 'ledger-config)
-;; Not working
+;; Not working:
 ;; (require 'filechooser-config)
 (require 'grammars)
 (require 'jb-guix)
 (require 'modeline)
 (require 'editing)
 (require 'tabs)
-(require 'llms)
+;; (require 'llms)
 (require 'completion)
 (require 'test-runner)
-(require 'persist)
+;; (require 'persist)
 (require 'dired-config)
 (require 'jabber-config)
-(require 'vterm-config)
 (require 'ghostel-config)
 (require 'elfeed-config)
 (require 'reading)
@@ -244,14 +279,14 @@
 (require 'writing)
 (require 'spelling)
 (require 'workspaces)
-(require 'everywhere)
+;; (require 'roam-everywhere)
 (require 'elpher-config)
+(require 'ediff-config)
 (require 'tramp-config)
 (require 'gnus-config)
 (require 'tools)
-(with-eval-after-load 'org
-  (require 'org-config)
-  (require 'org-roam-config))
+(require 'org-config)
+(require 'org-roam-config)
 (require 'agenda-custom)
 ;; Custom
 (require 'jitsi-meeting)
@@ -259,11 +294,29 @@
 (require 'universal-launcher)
 (require 'jb-0x0)
 (require 'jb-clipboard-manager)
-(require 'pomodoro)
+;; (require 'pomodoro)
 (require 'crm-config)
-(require 'posse-twitter)
-(require 'post-to-blog)
+(require 'posse-social)
 (require 'done-refile)
 (require 'create-daily)
 (require 'nm)
+
+(use-package post-to-blog
+  :ensure nil
+  :commands (publish-post-to-astro))
+
+(use-package roam-everywhere
+  :ensure nil                       ; local file: don't let Elpaca fetch it
+  :commands (jb/roam-capture-everywhere))
+
+(use-package pomodoro
+  :ensure nil
+  :commands (pomodoro-start pomodoro-stop)
+  :bind (("C-c P"   . pomodoro-toggle)
+         ("C-c p g" . pomodoro-goto)
+         ("C-c p d" . pomodoro-task-done)
+         ("C-c p s" . pomodoro-status)
+         ("C-c p p" . pomodoro-pause-toggle)))
+
 (put 'narrow-to-region 'disabled nil)
+(put 'upcase-region 'disabled nil)

@@ -5,7 +5,7 @@
       gc-cons-percentage 1.0)
 
 ;; Opacity
-(add-to-list 'default-frame-alist '(alpha-background . 90))
+(add-to-list 'default-frame-alist '(alpha-background . 99))
 
 (add-hook 'emacs-startup-hook
           (lambda ()
@@ -70,5 +70,7 @@
 
 ;;; Native comp
 (setq native-comp-async-report-warnings-errors 'silent)
+
+(setq elpaca-core-date '(20250601))
 
 (provide 'early-init)

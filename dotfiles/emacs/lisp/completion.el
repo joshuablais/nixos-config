@@ -13,7 +13,7 @@
   :init
   (marginalia-mode 1))
 
-(elpaca-wait)
+;; (elpaca-wait)
 
 (use-package orderless
   :ensure t
@@ -29,9 +29,7 @@
   (setq xref-show-xrefs-function    #'consult-xref
         xref-show-definitions-function #'consult-xref)
   :bind
-  (("C-x b"   . consult-buffer)
-   ("C-x C-f" . consult-find)
-   ("M-g g"   . consult-goto-line)
+  (("M-g g"   . consult-goto-line)
    ("M-s r"   . consult-ripgrep)
    ("M-s l"   . consult-line)
    ("M-s f"   . consult-fd)
@@ -46,7 +44,8 @@
   :ensure t
   :bind
   (("C-." . embark-act)
-   ("C-;" . embark-dwim)))
+   ;; ("C-;" . embark-dwim)
+   ))
 
 (use-package embark-consult
   :ensure t

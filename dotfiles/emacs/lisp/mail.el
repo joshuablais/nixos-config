@@ -18,12 +18,12 @@
         mu4e-view-show-addresses t)
 
   (setq message-send-mail-function 'message-send-mail-with-sendmail
-        send-mail-function 'message-send-mail-with-sendmail
-        sendmail-program (executable-find "msmtp")
+        send-mail-function          'sendmail-send-it
+        sendmail-program            (executable-find "msmtp")
         message-sendmail-extra-arguments '("--read-envelope-from")
-        message-sendmail-f-is-evil t
-        mail-specify-envelope-from t
-        mail-envelope-from 'header)
+        message-sendmail-f-is-evil  t
+        mail-specify-envelope-from  t
+        mail-envelope-from          'header)
 
   (setq user-mail-address "josh@joshblais.com"
         user-full-name "Joshua Blais")
@@ -55,7 +55,33 @@
                   (mu4e-sent-folder   . "/RevereJosh/Sent")
                   (mu4e-drafts-folder . "/RevereJosh/Drafts")
                   (mu4e-trash-folder  . "/RevereJosh/Trash")
-                  (mu4e-refile-folder . "/RevereJosh/Archive")))))
+                  (mu4e-refile-folder . "/RevereJosh/Archive")))
+
+         (make-mu4e-context
+          :name "HWDJoshua"
+          :match-func (lambda (msg)
+                        (when msg
+                          (string-prefix-p "/HWDJoshua"
+                                           (mu4e-message-field msg :maildir))))
+          :vars '((user-mail-address  . "joshua@holdsworthdesign.com")
+                  (user-full-name     . "Joshua Blais")
+                  (mu4e-sent-folder   . "/HWDJoshua/Sent")
+                  (mu4e-drafts-folder . "/HWDJoshua/Drafts")
+                  (mu4e-trash-folder  . "/HWDJoshua/Trash")
+                  (mu4e-refile-folder . "/HWDJoshua/Archive")))
+
+         (make-mu4e-context
+          :name "RIJoshua"
+          :match-func (lambda (msg)
+                        (when msg
+                          (string-prefix-p "/RIJoshua"
+                                           (mu4e-message-field msg :maildir))))
+          :vars '((user-mail-address  . "joshua@revereimaginative.com")
+                  (user-full-name     . "Joshua Blais")
+                  (mu4e-sent-folder   . "/RIJoshua/Sent")
+                  (mu4e-drafts-folder . "/RIJoshua/Drafts")
+                  (mu4e-trash-folder  . "/RIJoshua/Trash")
+                  (mu4e-refile-folder . "/RIJoshua/Archive")))))
 
   (setq mu4e-context-policy 'pick-first
         mu4e-compose-context-policy 'ask)
@@ -81,10 +107,10 @@
       (mu4e-compose-new)
       (message-goto-to)
       (insert to)
-      (when-let ((subject (cadr (assoc "subject" headers))))
+      (when-let* ((subject (cadr (assoc "subject" headers))))
         (message-goto-subject)
         (insert (url-unhex-string subject)))
-      (when-let ((body (cadr (assoc "body" headers))))
+      (when-let* ((body (cadr (assoc "body" headers))))
         (message-goto-body)
         (insert (url-unhex-string body)))))
 

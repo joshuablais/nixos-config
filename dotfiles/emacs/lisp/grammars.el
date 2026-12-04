@@ -23,9 +23,15 @@
           (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
           (css        "https://github.com/tree-sitter/tree-sitter-css")
           (c          "https://github.com/tree-sitter/tree-sitter-c")
+          (just       "https://github.com/leon-barrett/just-ts-mode.el")
           (zig        "https://github.com/tree-sitter-grammars/tree-sitter-zig")
           (hcl        "https://github.com/tree-sitter-grammars/tree-sitter-hcl" "main" "src")
           (html       "https://github.com/tree-sitter/tree-sitter-html"))))
+
+(dolist (dir (list (expand-file-name "~/.guix-home/profile/lib/tree-sitter/")
+                   (expand-file-name "~/.local/share/emacs/treesit/")))
+  (when (file-directory-p dir)
+    (add-to-list 'treesit-extra-load-path dir)))
 
 (dolist (entry '(("\\.go\\'"     . go-ts-mode)
                  ("go\\.mod\\'"  . go-mod-ts-mode)
@@ -39,6 +45,7 @@
   :mode "\\.zig\\'")
 
 (use-package templ-ts-mode
+  :ensure (:host github :repo "brtholomy/templ-ts-mode")
   :mode "\\.templ\\'")
 
 (use-package nix-ts-mode
@@ -49,29 +56,30 @@
   :mode ("\\.tf\\'" "\\.tfvars\\'")
   :hook (terraform-mode . eglot-ensure))
 
+(use-package just-ts-mode
+  :ensure t
+  :mode "[Jj]ustfile\\'")
+
 ;; YASNIPPET
-;; No :defer — yas-global-mode must be live before the first eglot buffer
-;; opens or yasnippet-capf serves nothing on first completion attempt.
 (use-package yasnippet
   :ensure t
-  :demand t
-  :config
+  :hook ((prog-mode text-mode) . yas-minor-mode)
+  :init
+  ;; :init, not :config. yasnippet-snippets appends its own dir after
+  ;; yasnippet loads; a setq in :config could run after that and wipe it.
   (setq yas-snippet-dirs '("~/.config/emacs/snippets")
-        yas-verbosity    0)
-  (yas-global-mode 1))
+        yas-verbosity 0)
+  :config
+  (yas-reload-all))
 
 (use-package yasnippet-snippets
   :ensure t
-  :demand t
   :after yasnippet)
 
 (use-package yasnippet-capf
   :ensure t
-  :demand t
   :custom
   (yasnippet-capf-lookup-by 'key))
-
-(elpaca-wait)
 
 (add-hook 'org-mode-hook
           (lambda ()
@@ -95,22 +103,22 @@
          (html-ts-mode   . eglot-ensure)
          (c-ts-mode      . eglot-ensure)
          (nix-ts-mode    . eglot-ensure)
+         (just-ts-mode    . eglot-ensure)
+         ;; (scheme-mode    . eglot-ensure)
          (templ-ts-mode  . eglot-ensure)
          (terraform-ts-mode . eglot-ensure)
          (zig-mode       . eglot-ensure))
   :custom
-  (eglot-autoshutdown       t)
-  (eglot-events-buffer-size 0)
-  (eglot-sync-connect       nil)
-  (eglot-extend-to-xref     t)
+  (eglot-autoshutdown t)
+  (eglot-events-buffer-config '(:size 0 :format short))
+  (eglot-sync-connect nil)
+  (eglot-extend-to-xref t)
   :config
   (add-to-list 'eglot-server-programs
-               '(templ-ts-mode . ("templ" "lsp"))))
-
-(add-hook 'before-save-hook
-          (lambda ()
-            (when (bound-and-true-p eglot--managed-mode)
-              (eglot-format-buffer))))
+               '(templ-ts-mode . ("templ" "lsp")))
+  ;; (add-to-list 'eglot-server-programs
+  ;;              '(scheme-mode . ("guile-lsp-server")))
+  )
 
 ;; ELDOC BOX
 (use-package eldoc-box
@@ -141,22 +149,6 @@
                     #'cape-dabbrev)))
 
 (add-hook 'eglot-managed-mode-hook #'my/eglot-capf)
-
-;; (with-eval-after-load 'meow
-;;   (meow-thing-register 'function
-;;                        '(treesit "function.inner")
-;;                        '(treesit "function.outer"))
-;;   (meow-thing-register 'class
-;;                        '(treesit "class.inner")
-;;                        '(treesit "class.outer"))
-;;   (meow-thing-register 'parameter
-;;                        '(treesit "parameter.inner")
-;;                        '(treesit "parameter.outer"))
-;;   (setq meow-char-thing-table
-;;         (append meow-char-thing-table
-;;                 '((?f . function)
-;;                   (?c . class)
-;;                   (?a . parameter)))))
 
 ;; KIND-ICON
 (use-package kind-icon
