@@ -24,48 +24,12 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # ── Firmware & CPU ──────────────────────────────────────────────────
-  hardware.enableRedistributableFirmware = true; # linux-firmware, sof-firmware (audio), GSP
-  hardware.cpu.intel.updateMicrocode = true;
-  services.fwupd.enable = true; # Lenovo BIOS/EC/NVMe updates via LVFS
-
-  # ── Graphics: Intel iGPU drives the desktop, NVIDIA sleeps until asked ─
-  hardware.graphics = {
-    enable = true;
-    extraPackages = with pkgs; [
-      intel-media-driver # VA-API video decode/encode on the iGPU
-      vpl-gpu-rt # oneVPL / QSV
-    ];
-  };
-
-  services.xserver.videoDrivers = [ "nvidia" ]; # also blacklists nouveau
-
-  hardware.nvidia = {
-    open = true; # Blackwell requires the open kernel module
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-    modesetting.enable = true;
-    powerManagement.enable = true; # save/restore VRAM across suspend
-    powerManagement.finegrained = true; # runtime D3cold when idle
-    prime = {
-      offload.enable = true;
-      offload.enableOffloadCmd = true; # provides `nvidia-offload`
-      intelBusId = "PCI:0:2:0"; # 0000:00:02.0
-      nvidiaBusId = "PCI:1:0:0"; # 0000:01:00.0
-    };
-  };
-
-  # ── Power & thermals ────────────────────────────────────────────────
-  # GNOME already enables power-profiles-daemon. Don't add TLP; the two conflict.
-  services.thermald.enable = true;
-
   zramSwap = {
     enable = true;
     algorithm = "zstd";
     memoryPercent = 50;
   };
   boot.kernel.sysctl."vm.swappiness" = 180;
-
-  services.fprintd.enable = true;
 
   # ── Storage ─────────────────────────────────────────────────────────
   fileSystems."/".options = [
@@ -163,8 +127,6 @@ in
   environment.systemPackages = with pkgs; [
     git
     neovim
-    pciutils
-    powertop
     nvtopPackages.full
     resolve
     pass
