@@ -23,7 +23,6 @@ in
   # ── Boot ────────────────────────────────────────────────────────────
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelPackages = pkgs.linuxPackages_latest; # Panther Lake needs a current kernel
 
   # ── Firmware & CPU ──────────────────────────────────────────────────
   hardware.enableRedistributableFirmware = true; # linux-firmware, sof-firmware (audio), GSP
