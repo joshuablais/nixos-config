@@ -19,7 +19,7 @@
     # ./sway.nix
     # ./kmonad.nix
     ./networking.nix
-    ./power.nix
+    # ./power.nix
     ./printing.nix
     ./usb.nix
     ./udev.nix
