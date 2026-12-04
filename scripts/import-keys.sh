@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 
-gpg --import ~/gpg-pub.asc
-gpg --import ~/gpg-secret.asc
+gpg --import ~/pub.asc
+gpg --import ~/priv_2026.asc
