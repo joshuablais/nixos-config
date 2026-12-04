@@ -16,8 +16,6 @@
   # enable mosh
   programs.mosh.enable = true;
 
-  # Tailscale service
-  services.tailscale.enable = true;
   # Netbird service
   services.netbird.enable = true;
 
