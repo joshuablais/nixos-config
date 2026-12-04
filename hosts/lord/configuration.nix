@@ -57,6 +57,8 @@ in
   };
   boot.kernel.sysctl."vm.swappiness" = 180;
 
+  services.fprintd.enable = true;
+
   # ── Storage ─────────────────────────────────────────────────────────
   fileSystems."/".options = [ "compress=zstd:1" "noatime" ];   # appended to the generated options
   services.btrfs.autoScrub = {
@@ -146,6 +148,8 @@ in
     nvtopPackages.full
     ungoogled-chromium
     resolve
+    pass
+    kmonad
   ];
 
   # ── Nix ─────────────────────────────────────────────────────────────
