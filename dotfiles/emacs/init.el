@@ -16,9 +16,21 @@
                               :ref nil :depth 1 :inherit ignore
                               :files (:defaults "elpaca-test.el" (:exclude "extensions"))
                               :build (:not elpaca-activate)))
-;; A first install starts one git clone per package at once (~70), which
-;; overwhelms the network so clones time out. Cap the number in flight.
+
+;; Cold-install hardening.
+;; 1. Cap how many packages build at once.  Without a cap, a fresh machine
+;;    starts a git clone for every package at the same moment.
 (setq elpaca-queue-limit 8)
+;; 2. Shallow clones instead of Elpaca's default treeless ones.  A treeless
+;;    clone downloads the files in a separate fetch during checkout.  When
+;;    that fetch fails, git keeps a .git-only folder, Elpaca's retry skips it
+;;    and crashes on (processp nil), and every later start treats the empty
+;;    folder as installed.  --depth 1 is a single fetch: it succeeds, or git
+;;    removes the folder.  `elpaca-order-defaults' is a defvar holding
+;;    :type/:protocol/:inherit too, so change it only after elpaca.el loads.
+(with-eval-after-load 'elpaca
+  (setq elpaca-order-defaults (plist-put elpaca-order-defaults :depth 1)))
+
 (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
        (build (expand-file-name "elpaca/" elpaca-builds-directory))
        (order (cdr elpaca-order))
