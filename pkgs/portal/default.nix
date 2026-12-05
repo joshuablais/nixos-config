@@ -4,6 +4,6 @@ buildGoModule {
   pname = "portal";
   version = "0.1";
   src = ./.;
-  vendorHash = lib.fakeHash; # first build fails and prints the real hash; paste it here
+  vendorHash = "sha256-y+3dL8WEiN4PDHLX9/iNijS20wUheiJ+mZrM7af69G0=";
   meta.mainProgram = "portal";
 }
