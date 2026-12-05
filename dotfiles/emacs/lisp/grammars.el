@@ -45,7 +45,7 @@
   :mode "\\.zig\\'")
 
 (use-package templ-ts-mode
-  :ensure (:host github :repo "brtholomy/templ-ts-mode")
+  :ensure t
   :mode "\\.templ\\'")
 
 (use-package nix-ts-mode
