@@ -17,6 +17,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./hardware-overrides.nix
+    ./gnome.nix
     ../../profiles/workstation.nix
   ];
 
