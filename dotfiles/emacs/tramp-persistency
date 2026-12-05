@@ -1,0 +1,6 @@
+;; -*- lisp-data -*- <26/10/15 21:05:26 /home/joshua/.config/emacs/tramp-persistency>
+;; Tramp connection history.  Don't change this file.
+;; Run `M-x tramp-cleanup-all-connections' instead.
+
+(((tramp-file-name "cache" nil nil nil nil nil nil)
+  ("tramp-version" "2.8.2.31.1")))
