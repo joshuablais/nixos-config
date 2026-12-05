@@ -145,5 +145,6 @@ in
     options = "--delete-older-than 14d";
   };
 
-  system.stateVersion = "26.11"; # never change
+  home-manager.users.joshua.home.stateVersion = "26.11";
+  system.stateVersion = "26.11";
 }
