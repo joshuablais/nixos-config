@@ -46,6 +46,9 @@ in
   networking.hostName = "p14s";
   networking.networkmanager.enable = true;
 
+  services.resolved.enable = true;
+  networking.networkmanager.dns = "systemd-resolved";
+
   services.openssh = {
     enable = true;
     settings = {
