@@ -121,7 +121,6 @@ in
   };
 
   # ── System packages: only what needs the GPU driver or must exist for rescue ─
-  nixpkgs.config.allowUnfree = true;
   environment.systemPackages = with pkgs; [
     git
     neovim
