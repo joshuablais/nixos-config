@@ -16,6 +16,9 @@
                               :ref nil :depth 1 :inherit ignore
                               :files (:defaults "elpaca-test.el" (:exclude "extensions"))
                               :build (:not elpaca-activate)))
+;; A first install starts one git clone per package at once (~70), which
+;; overwhelms the network so clones time out. Cap the number in flight.
+(setq elpaca-queue-limit 8)
 (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
        (build (expand-file-name "elpaca/" elpaca-builds-directory))
        (order (cdr elpaca-order))
@@ -182,8 +185,6 @@
                           :foreground 'unspecified
                           :extend t))))
 
-(add-hook 'enable-theme-functions #'my/set-hl-line-face)
-(add-hook 'hl-line-mode-hook #'my/set-hl-line-face)
 (add-hook 'enable-theme-functions #'my/set-hl-line-face)
 (add-hook 'hl-line-mode-hook #'my/set-hl-line-face)
 
