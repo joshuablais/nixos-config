@@ -92,7 +92,6 @@ in
   # including GDM/Wayland sessions that never source ~/.profile.
   environment.profiles = lib.mkBefore [
     "$HOME/.config/guix/current"
-    "$HOME/.guix-home/profile"
   ];
 
   # ── Containers: CUDA in podman (davincibox fallback, ML work) ───────
@@ -102,14 +101,13 @@ in
   };
   hardware.nvidia-container-toolkit.enable = true; # CDI: --device nvidia.com/gpu=all
 
-  # ── kmonad: kernel side only; the binary and config live in Guix Home ─
+  # ── kmonad: run manually (`kmon`); config managed by home-manager ───
   hardware.uinput.enable = true;
 
   # ── User ────────────────────────────────────────────────────────────
   users.users.joshua = {
     isNormalUser = true;
     description = "Joshua";
-    shell = pkgs.bash; # login shell from the system; Guix Home owns .bashrc
     extraGroups = [
       "wheel"
       "networkmanager"

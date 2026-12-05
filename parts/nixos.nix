@@ -37,6 +37,7 @@ in
 {
   flake.nixosConfigurations = {
     theologica = mkHost "theologica" desktop;
+    lord = mkHost "lord" desktop;
     logos = mkHost "logos" desktop;
     king = mkHost "king" desktop;
     axios = mkHost "axios" desktop;
