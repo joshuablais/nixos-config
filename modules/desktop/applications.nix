@@ -32,7 +32,7 @@
     qbittorrent
   ];
 
-  # services.resolved.enable = true;
+  services.resolved.enable = true;
   # services.mullvad-vpn.enable = true;
   # programs.kdeconnect.enable = true;
 
