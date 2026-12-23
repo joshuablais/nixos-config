@@ -17,12 +17,17 @@ let
   };
 in
 {
-  environment.systemPackages = with pkgs; [
-    gnome-shell-extensions
-    gnomeExtensions.grand-theft-focus
-    gnomeExtensions.appindicator
-    gnomeExtensions.clipboard-indicator
-
+environment.systemPackages = with pkgs; [
+  gnome-shell-extensions # user-theme, auto-move-windows
+]
+++ (with gnomeExtensions; [
+  color-picker
+  grand-theft-focus
+  notification-banner-re-reloaded
+  panel-date-format
+  shotzy
+  transparent-top-bar-adjustable-transparency
+])
     (app "emacs-frame" [ ] ''exec emacsclient -c -n -a "" -e "$1"'')
 
     (app "ocr" [ portal tesseract wl-clipboard ] ''

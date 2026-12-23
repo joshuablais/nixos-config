@@ -1,5 +1,6 @@
 dotfiles/mpd/log
 
+.direnv/
 /result
 /dotfiles/kitty/current-theme.conf
 /dotfiles/kitty/kitty.conf.bak

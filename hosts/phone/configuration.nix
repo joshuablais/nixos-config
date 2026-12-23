@@ -32,8 +32,7 @@
 
   environment.packages = with pkgs; [
     # Editors
-    vim
-    neovim
+    mg
     git
 
     # SSH
